@@ -6,6 +6,18 @@ import pyodbc
 from .logging import initialise_wherescape_logging
 
 
+def odbc_value(value):
+    """
+    Quote a value for an ODBC connection string: wrap it in braces and double every closing brace.
+
+    Unquoted, a ";" ends the value early, and the PostgreSQL ODBC driver URL-decodes it, so a "+" in a
+    password reaches the server as a space. None and "" come back unchanged, so a missing value reads as before.
+    """
+    if not value:
+        return value
+    return "{" + value.replace("}", "}}") + "}"
+
+
 class WhereScape:
     """
     The Wherescape class takes care of interactions with the Wherescape
@@ -46,17 +58,21 @@ class WhereScape:
         wsl_meta_dns = os.getenv("WSL_META_DSN")
         wsl_meta_user = os.getenv("WSL_META_USER")
         wsl_meta_pwd = os.getenv("WSL_META_PWD")
-        self.meta_db_connection_string = f"DSN={wsl_meta_dns};UID={wsl_meta_user};PWD={wsl_meta_pwd}"
+        self.meta_db_connection_string = f"DSN={wsl_meta_dns};UID={wsl_meta_user};PWD={odbc_value(wsl_meta_pwd)}"
 
         wsl_tgt_dns = os.getenv("WSL_TGT_DSN")
         wsl_tgt_user = os.getenv("WSL_TGT_USER")
         wsl_tgt_pwd = os.getenv("WSL_TGT_PWD")
-        self.target_db_connection_string = f"DSN={wsl_tgt_dns};UID={wsl_tgt_user};PWD={wsl_tgt_pwd};sslmode=prefer"
+        self.target_db_connection_string = (
+            f"DSN={wsl_tgt_dns};UID={wsl_tgt_user};PWD={odbc_value(wsl_tgt_pwd)};sslmode=prefer"
+        )
 
         wsl_src_dns = os.getenv("WSL_SRC_DSN")
         wsl_src_user = os.getenv("WSL_SRC_USER")
         wsl_src_pwd = os.getenv("WSL_SRC_PWD")
-        self.source_db_connection_string = f"DSN={wsl_src_dns};UID={wsl_src_user};PWD={wsl_src_pwd};sslmode=prefer"
+        self.source_db_connection_string = (
+            f"DSN={wsl_src_dns};UID={wsl_src_user};PWD={odbc_value(wsl_src_pwd)};sslmode=prefer"
+        )
 
         self.sequence = os.getenv("WSL_SEQUENCE")
         self.job_key = os.getenv("WSL_JOB_KEY", "no-job-key")

@@ -25,3 +25,4 @@
 | 2024-01-19  | Included counts of facts without dimensions in fact-dimension join validator |
 | 2024-01-19  | Added source connection configuration properties to the Wherescape object  |
 | 2026-10-01  | Added `WhereScape.copy_tables_from_source()` (copy_tables.py): COPY tables from the source to the target connection, e.g. to refresh dev from prod |
+| 2026-11-30  | Passwords in the ODBC connection strings are quoted in braces (`odbc_value()`): the PostgreSQL ODBC driver turned a `+` in an unquoted password into a space |
